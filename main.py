@@ -19,9 +19,20 @@ ENTRY = (
 
 
 def main() -> int:
-    # Gate guard: UTF-8 text, 1-180 characters, not only whitespace, one line.
-    if not ENTRY.strip() or "\n" in ENTRY or not (1 <= len(ENTRY) <= 180):
-        print("entry violates gate", file=sys.stderr)
+    # Gate guard: UTF-8 text, 1-180 characters, not only whitespace, one
+    # line, and no leading/trailing whitespace that could shift the entry.
+    if (
+        not ENTRY.strip()
+        or ENTRY != ENTRY.strip()
+        or "\n" in ENTRY
+        or "\r" in ENTRY
+        or not (1 <= len(ENTRY) <= 180)
+    ):
+        print(
+            f"entry violates gate: {len(ENTRY)} chars, must be one line "
+            "of 1-180 chars with no surrounding whitespace",
+            file=sys.stderr,
+        )
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
